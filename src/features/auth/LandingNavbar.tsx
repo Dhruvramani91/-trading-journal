@@ -12,7 +12,7 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ] as const;
 
-export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean }) {
+export function LandingNavbar({ isAuthenticated, paywallEnabled }: { isAuthenticated: boolean; paywallEnabled: boolean | null }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
@@ -119,7 +119,7 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
           >
             {NAV_LINKS.map((link) => (
               <a key={link.href} href={link.href} className="landing-nav-link" onClick={closeMenuOnNavigate}>
-                {link.label}
+                {link.href === '#pricing' && paywallEnabled === false ? 'Free access' : link.label}
               </a>
             ))}
           </motion.nav>
@@ -159,7 +159,7 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
             >
               {NAV_LINKS.map((link) => (
                 <a key={link.href} href={link.href} className="landing-mobile-link" onClick={closeMenuOnNavigate}>
-                  {link.label}
+                  {link.href === '#pricing' && paywallEnabled === false ? 'Free access' : link.label}
                 </a>
               ))}
               <AnimatedThemeToggler showLabel className="landing-mobile-theme h-auto w-full justify-start rounded-none border-0 bg-transparent px-3 py-2 text-left text-sm shadow-none hover:bg-bg-3" />

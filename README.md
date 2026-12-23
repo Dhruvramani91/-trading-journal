@@ -33,6 +33,18 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 
 ## Billing
 
+### Pause or resume the paywall
+
+After applying `20261103000000_billing_paywall_switch.sql` and deploying the app and both checkout Edge Functions, authenticated users have full journal access by default. Account ownership and row-level security remain enforced. New checkout creation is blocked while the paywall is paused.
+
+In the Supabase SQL Editor, use the following to resume billing:
+
+```sql
+update public.billing_settings set paywall_enabled = true where singleton = true;
+```
+
+To pause it again, set `paywall_enabled = false`. Existing subscriptions and provider renewals are unaffected by this switch; review and cancel them with the payment providers if you intend to stop recurring charges. When billing resumes, users without a subscription or legacy access will be prompted to subscribe.
+
 India subscriptions use Razorpay; international subscriptions use Dodo Payments. Both use authenticated Supabase Edge Functions, and verified webhooks update `public.billing_subscriptions`. Keep provider credentials in server-side secrets.
 
 ### Regional prices

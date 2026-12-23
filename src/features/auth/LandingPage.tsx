@@ -11,6 +11,7 @@ import { BrandLogo } from '@/components/layout/Brand';
 import { LandingNavbar } from './LandingNavbar';
 import { initializeLandingPageInteractions } from './landingInteractions';
 import { formatBillingPrice, useBillingRegion } from '@/lib/billingRegion';
+import { usePaywallEnabled } from '@/lib/usePaywallEnabled';
 
 const MotionRouterLink = motion.create(Link);
 
@@ -292,11 +293,15 @@ function MagneticFooterAnchor({
 }
 
 export function LandingPage() {
+  const paywallEnabled = usePaywallEnabled();
   const billingRegion = useBillingRegion();
   const billingAvailable = billingRegion.ready && (billingRegion.currency === 'INR' || billingRegion.usdEnabled);
   const monthlyPrice = formatBillingPrice(billingRegion.currency, 'monthly');
   const quarterlyPrice = formatBillingPrice(billingRegion.currency, 'quarterly');
-  const faqItems = landingFaqs(billingRegion.currency, billingAvailable, billingRegion.ready);
+  const faqItems = landingFaqs(billingRegion.currency, billingAvailable, billingRegion.ready).map((item) =>
+    item.question === 'How much does ThePrecisionLab cost?' && paywallEnabled === false
+      ? { ...item, answer: <>The full journal is currently free. No payment card or subscription is required.</> }
+      : item);
   const [activeFaq, setActiveFaq] = useState(0);
   const faqPointerX = useMotionValue(0);
   const faqPointerY = useMotionValue(0);
@@ -414,7 +419,7 @@ export function LandingPage() {
           </span>
         ))}
       </p>
-      <a className="btn" href="#pricing">7 days free trial <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
+      <a className="btn" href="#pricing">{paywallEnabled === false ? 'Get started free' : 'View plans'} <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
     </section>
   );
 
@@ -1675,7 +1680,7 @@ footer a:hover{transform:translateY(-1px)}
 
       <div className="shell">
 
-        <LandingNavbar isAuthenticated={Boolean(user)} />
+        <LandingNavbar isAuthenticated={Boolean(user)} paywallEnabled={paywallEnabled} />
 
         <main>
           {heroTitleComponent}
@@ -1826,6 +1831,11 @@ footer a:hover{transform:translateY(-1px)}
 
           {/* PRICING */}
           <section className="sec pad" id="pricing">
+            {paywallEnabled === false ? <div className="head">
+              <h2>Free trading journal</h2>
+              <p>Access the full journal without a subscription or payment card.</p>
+              <Link className="btn" to="/login?mode=signup">Get started free</Link>
+            </div> : paywallEnabled === null ? <div className="head"><p>Checking availability…</p></div> : <>
             <div className="head">
               <TextRevealByWord
                 className="pricing-text-reveal"
@@ -1870,6 +1880,7 @@ footer a:hover{transform:translateY(-1px)}
               </CometPricingCard>
             </div>
             <p className="pricing-payment-note"><ShieldCheck aria-hidden="true" />The same full feature set is included with both options.</p>
+            </>}
           </section>
 
           {/* FAQ */}

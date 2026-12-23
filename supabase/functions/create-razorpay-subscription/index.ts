@@ -26,6 +26,10 @@ Deno.serve(async (request) => {
     const { data: userData, error: userError } = await userClient.auth.getUser();
     if (userError || !userData.user) return jsonResponse({ error: 'Your session has expired. Sign in again.' }, 401);
 
+    const { data: paywallEnabled, error: paywallError } = await userClient.rpc('billing_paywall_enabled');
+    if (paywallError) return jsonResponse({ error: 'Could not check billing availability.' }, 503);
+    if (paywallEnabled !== true) return jsonResponse({ error: 'The journal is currently free to use.' }, 409);
+
     const body = await request.json().catch(() => null);
     const plan = body?.plan as BillingPlanKey;
     if (plan !== 'monthly' && plan !== 'quarterly') return jsonResponse({ error: 'Choose a valid plan.' }, 400);
